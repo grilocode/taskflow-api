@@ -1,8 +1,13 @@
 package com.grilo.taskflow.project.service;
 
+import com.grilo.taskflow.project.dtos.ProjectRequestDto;
+import com.grilo.taskflow.project.dtos.ProjectResponseDto;
 import com.grilo.taskflow.project.entity.Project;
 import com.grilo.taskflow.project.exception.ProjectNotFoundException;
 import com.grilo.taskflow.project.repository.ProjectRepository;
+import com.grilo.taskflow.user.entity.User;
+import com.grilo.taskflow.user.exception.UserNotFoundException;
+import com.grilo.taskflow.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,38 +17,50 @@ import java.util.Optional;
 public class ProjectService {
 
     private final ProjectRepository projectRepository;
+    private final UserRepository userRepository;
 
-    public ProjectService(ProjectRepository projectRepository) {
+    public ProjectService(ProjectRepository projectRepository, UserRepository userRepository) {
         this.projectRepository = projectRepository;
+        this.userRepository = userRepository;
     }
 
     @Transactional(readOnly = true)
-    public Optional<Project> getProjectById(Long id) {
-        return projectRepository.findById(id);
+    public Optional<ProjectResponseDto> getProjectById(Long projectId) {
+        return projectRepository.findById(projectId)
+                .map(ProjectResponseDto::new);
     }
 
     @Transactional
-    public Project saveProject(Project project) {
-        return projectRepository.save(project);
+    public ProjectResponseDto saveProject(Long userId, ProjectRequestDto projectRequestDto) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new UserNotFoundException("User not found."));
+
+        Project project = new Project();
+
+        project.setName(projectRequestDto.name());
+        project.setDescription(projectRequestDto.description());
+        project.setUser(user);
+
+        return new ProjectResponseDto(projectRepository.save(project));
     }
 
     @Transactional
-    public Project updateProject(Long id, Project project) {
-        Project existingProject = getProjectById(id)
+    public ProjectResponseDto updateProject(Long projectId, ProjectRequestDto projectRequestDto) {
+        Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ProjectNotFoundException("Project not found."));
 
-        existingProject.setName(project.getName());
-        existingProject.setDescription(project.getDescription());
+        project.setName(projectRequestDto.name());
+        project.setDescription(projectRequestDto.description());
 
-        return existingProject;
+        return new ProjectResponseDto(projectRepository.save(project));
     }
 
     @Transactional
-    public void deleteProject(Long id) {
-        if (!projectRepository.existsById(id)) {
+    public void deleteProject(Long projectId) {
+        if (!projectRepository.existsById(projectId)) {
             throw new ProjectNotFoundException("Project not found.");
         }
 
-        projectRepository.deleteById(id);
+        projectRepository.deleteById(projectId);
     }
 }
