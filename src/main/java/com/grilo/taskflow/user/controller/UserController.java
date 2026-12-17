@@ -1,6 +1,7 @@
 package com.grilo.taskflow.user.controller;
 
-import com.grilo.taskflow.user.entity.User;
+import com.grilo.taskflow.user.dtos.UserRequestDto;
+import com.grilo.taskflow.user.dtos.UserResponseDto;
 import com.grilo.taskflow.user.exception.UserNotFoundException;
 import com.grilo.taskflow.user.service.UserService;
 import jakarta.validation.Valid;
@@ -19,23 +20,23 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<User> getUser(@PathVariable Long id) {
-        User user = userService.getUserById(id)
+    public ResponseEntity<UserResponseDto> getUser(@PathVariable Long id) {
+        UserResponseDto user = userService.getUserById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found."));
 
         return ResponseEntity.ok(user);
     }
 
     @PostMapping
-    public ResponseEntity<User> createUser(@RequestBody @Valid User user) {
-        User createdUser = userService.saveUser(user);
+    public ResponseEntity<UserResponseDto> createUser(@RequestBody @Valid UserRequestDto userRequestDto) {
+        UserResponseDto userResponse = userService.saveUser(userRequestDto);
 
-        return ResponseEntity.status(HttpStatus.CREATED).body(createdUser);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userResponse);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<User> updateUser(@PathVariable Long id, @RequestBody @Valid User user) {
-        return ResponseEntity.ok(userService.updateUser(id, user));
+    public ResponseEntity<UserResponseDto> updateUser(@PathVariable Long id, @RequestBody @Valid UserRequestDto userRequestDto) {
+        return ResponseEntity.ok(userService.updateUser(id, userRequestDto));
     }
 
     @DeleteMapping("/{id}")

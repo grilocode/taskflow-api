@@ -1,5 +1,7 @@
 package com.grilo.taskflow.user.service;
 
+import com.grilo.taskflow.user.dtos.UserRequestDto;
+import com.grilo.taskflow.user.dtos.UserResponseDto;
 import com.grilo.taskflow.user.entity.User;
 import com.grilo.taskflow.user.exception.UserNotFoundException;
 import com.grilo.taskflow.user.repository.UserRepository;
@@ -18,25 +20,33 @@ public class UserService {
     }
 
     @Transactional(readOnly = true)
-    public Optional<User> getUserById(Long id) {
-        return userRepository.findById(id);
+    public Optional<UserResponseDto> getUserById(Long id) {
+        return userRepository.findById(id)
+                .map(UserResponseDto::new);
     }
 
     @Transactional
-    public User saveUser(User user) {
-        return userRepository.save(user);
+    public UserResponseDto saveUser(UserRequestDto userRequestDto) {
+
+        User userSaved = new User();
+        userSaved.setName(userRequestDto.name());
+        userSaved.setEmail(userRequestDto.email());
+        userSaved.setPassword(userRequestDto.password());
+
+        return new UserResponseDto(userRepository.save(userSaved));
     }
 
     @Transactional
-    public User updateUser(Long id, User user) {
-        User existingUser = userRepository.findById(id)
+    public UserResponseDto updateUser(Long id, UserRequestDto userRequestDto) {
+
+        User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException("User not found."));
 
-        existingUser.setName(user.getName());
-        existingUser.setEmail(user.getEmail());
-        existingUser.setPassword(user.getPassword());
+        user.setName(userRequestDto.name());
+        user.setEmail(userRequestDto.email());
+        user.setPassword(userRequestDto.password());
 
-        return userRepository.save(existingUser);
+        return new UserResponseDto(userRepository.save(user));
     }
 
     @Transactional
