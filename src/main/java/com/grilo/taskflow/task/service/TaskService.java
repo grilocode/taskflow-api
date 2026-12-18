@@ -1,5 +1,8 @@
 package com.grilo.taskflow.task.service;
 
+import com.grilo.taskflow.enums.Status;
+import com.grilo.taskflow.exception.BusinessException;
+import com.grilo.taskflow.exception.ProjectArchivedException;
 import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.project.entity.Project;
 import com.grilo.taskflow.project.repository.ProjectRepository;
@@ -35,10 +38,14 @@ public class TaskService {
         Project project = projectRepository.findById(projectId)
                 .orElseThrow(() -> new ResourceNotFoundException("Project not found."));
 
+        if(project.isArchived()) {
+            throw new ProjectArchivedException("Project is archived.");
+        }
+
         Task task = new Task();
         task.setTitle(taskRequestDto.title());
         task.setDescription(taskRequestDto.description());
-        task.setStatus(taskRequestDto.status());
+        task.setStatus(Status.PENDING);
         task.setPriority(taskRequestDto.priority());
         task.setDueDate(taskRequestDto.dueDate());
         task.setProject(project);
@@ -54,7 +61,6 @@ public class TaskService {
 
         task.setTitle(taskRequestDto.title());
         task.setDescription(taskRequestDto.description());
-        task.setStatus(taskRequestDto.status());
         task.setPriority(taskRequestDto.priority());
         task.setDueDate(taskRequestDto.dueDate());
 
@@ -68,5 +74,31 @@ public class TaskService {
         }
 
         taskRepository.deleteById(id);
+    }
+
+    @Transactional
+    public void completeTask(Long id) {
+
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found."));
+
+        if (task.getStatus() == Status.CANCELLED) {
+            throw new BusinessException("Canceled tasks cannot be completed.");
+        }
+
+        task.setStatus(Status.COMPLETED);
+    }
+
+    @Transactional
+    public void cancelTask(Long id) {
+
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Task not found."));
+
+        if (task.isCompleted()) {
+            throw new BusinessException("Completed tasks cannot be cancelled.");
+        }
+
+        task.setStatus(Status.CANCELLED);
     }
 }

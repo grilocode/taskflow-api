@@ -11,6 +11,7 @@ import com.grilo.taskflow.enums.Status;
 import com.grilo.taskflow.project.entity.Project;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Entity
@@ -32,9 +33,13 @@ public class Task {
     private String description;
 
     @Enumerated(EnumType.STRING)
+    @NotNull
+    @Column(nullable = false)
     private Status status;
 
     @Enumerated(EnumType.STRING)
+    @NotNull
+    @Column(nullable = false)
     private Priority priority;
 
     private LocalDateTime dueDate;
@@ -43,8 +48,12 @@ public class Task {
 
     private LocalDateTime updatedAt;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "project_id")
+    public boolean isCompleted() {
+        return status == Status.COMPLETED;
+    }
+
+    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "project_id", nullable = false)
     private Project project;
 
     @Builder.Default

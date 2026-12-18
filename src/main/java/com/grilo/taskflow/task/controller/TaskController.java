@@ -35,4 +35,18 @@ public class TaskController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{taskId}/complete")
+    public ResponseEntity<Void> completeTask(@PathVariable Long taskId) {
+        taskService.completeTask(taskId);
+
+        return ResponseEntity.noContent().build();
+    }
+
+    @PatchMapping("/{taskId}/cancel")
+    public ResponseEntity<Void> cancelTask(@PathVariable Long taskId) {
+        taskService.cancelTask(taskId);
+
+        return ResponseEntity.noContent().build();
+    }
 }
