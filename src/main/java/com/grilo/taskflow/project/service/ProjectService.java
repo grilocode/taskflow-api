@@ -1,5 +1,6 @@
 package com.grilo.taskflow.project.service;
 
+import com.grilo.taskflow.exception.BusinessException;
 import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.project.dtos.ProjectRequestDto;
 import com.grilo.taskflow.project.dtos.ProjectResponseDto;
@@ -61,5 +62,17 @@ public class ProjectService {
         }
 
         projectRepository.deleteById(projectId);
+    }
+
+    @Transactional
+    public void archiveProject(Long projectId) {
+        Project project = projectRepository.findById(projectId)
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found."));
+
+        if (project.isArchived()) {
+            throw new BusinessException("Project is already archived.");
+        }
+
+        project.setArchived(true);
     }
 }

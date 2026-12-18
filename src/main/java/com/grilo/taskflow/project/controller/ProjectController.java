@@ -35,4 +35,11 @@ public class ProjectController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{id}/archive")
+    public ResponseEntity<Void> archiveProject(@PathVariable Long id) {
+        projectService.archiveProject(id);
+
+        return ResponseEntity.noContent().build();
+    }
 }
