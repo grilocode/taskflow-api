@@ -1,8 +1,8 @@
 package com.grilo.taskflow.user.controller;
 
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.user.dtos.UserRequestDto;
 import com.grilo.taskflow.user.dtos.UserResponseDto;
-import com.grilo.taskflow.user.exception.UserNotFoundException;
 import com.grilo.taskflow.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -22,7 +22,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<UserResponseDto> getUser(@PathVariable Long id) {
         UserResponseDto user = userService.getUserById(id)
-                .orElseThrow(() -> new UserNotFoundException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         return ResponseEntity.ok(user);
     }

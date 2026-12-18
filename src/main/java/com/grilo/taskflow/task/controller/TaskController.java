@@ -1,8 +1,8 @@
 package com.grilo.taskflow.task.controller;
 
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.task.dtos.TaskRequestDto;
 import com.grilo.taskflow.task.dtos.TaskResponseDto;
-import com.grilo.taskflow.task.exception.TaskNotFoundException;
 import com.grilo.taskflow.task.service.TaskService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +21,7 @@ public class TaskController {
     @GetMapping("/{taskId}")
     public ResponseEntity<TaskResponseDto> getTaskById(@PathVariable Long taskId) {
         return ResponseEntity.ok(taskService.getTaskById(taskId)
-                        .orElseThrow(() -> new TaskNotFoundException("Task not found.")));
+                        .orElseThrow(() -> new ResourceNotFoundException("Task not found.")));
     }
 
     @PutMapping("/{taskId}")

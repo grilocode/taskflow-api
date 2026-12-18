@@ -1,8 +1,8 @@
 package com.grilo.taskflow.project.controller;
 
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.project.dtos.ProjectRequestDto;
 import com.grilo.taskflow.project.dtos.ProjectResponseDto;
-import com.grilo.taskflow.project.exception.ProjectNotFoundException;
 import com.grilo.taskflow.project.service.ProjectService;
 import jakarta.validation.Valid;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +21,7 @@ public class ProjectController {
     @GetMapping("/{projectId}")
     public ResponseEntity<ProjectResponseDto> getProjectById(@PathVariable Long projectId) {
         return ResponseEntity.ok(projectService.getProjectById(projectId)
-                        .orElseThrow(() -> new ProjectNotFoundException("Project not found.")));
+                        .orElseThrow(() -> new ResourceNotFoundException("Project not found.")));
     }
 
     @PutMapping("/{projectId}")

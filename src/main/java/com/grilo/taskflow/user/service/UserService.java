@@ -1,9 +1,9 @@
 package com.grilo.taskflow.user.service;
 
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.user.dtos.UserRequestDto;
 import com.grilo.taskflow.user.dtos.UserResponseDto;
 import com.grilo.taskflow.user.entity.User;
-import com.grilo.taskflow.user.exception.UserNotFoundException;
 import com.grilo.taskflow.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,7 +40,7 @@ public class UserService {
     public UserResponseDto updateUser(Long id, UserRequestDto userRequestDto) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new UserNotFoundException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         user.setName(userRequestDto.name());
         user.setEmail(userRequestDto.email());
@@ -52,7 +52,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Long id) {
         if (!userRepository.existsById(id)) {
-            throw new UserNotFoundException("User not found.");
+            throw new ResourceNotFoundException("User not found.");
         }
 
         userRepository.deleteById(id);

@@ -1,12 +1,11 @@
 package com.grilo.taskflow.project.service;
 
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.project.dtos.ProjectRequestDto;
 import com.grilo.taskflow.project.dtos.ProjectResponseDto;
 import com.grilo.taskflow.project.entity.Project;
-import com.grilo.taskflow.project.exception.ProjectNotFoundException;
 import com.grilo.taskflow.project.repository.ProjectRepository;
 import com.grilo.taskflow.user.entity.User;
-import com.grilo.taskflow.user.exception.UserNotFoundException;
 import com.grilo.taskflow.user.repository.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,7 +32,7 @@ public class ProjectService {
     @Transactional
     public ProjectResponseDto saveProject(Long userId, ProjectRequestDto projectRequestDto) {
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new UserNotFoundException("User not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("User not found."));
 
         Project project = new Project();
 
@@ -47,7 +46,7 @@ public class ProjectService {
     @Transactional
     public ProjectResponseDto updateProject(Long projectId, ProjectRequestDto projectRequestDto) {
         Project project = projectRepository.findById(projectId)
-                .orElseThrow(() -> new ProjectNotFoundException("Project not found."));
+                .orElseThrow(() -> new ResourceNotFoundException("Project not found."));
 
         project.setName(projectRequestDto.name());
         project.setDescription(projectRequestDto.description());
@@ -58,7 +57,7 @@ public class ProjectService {
     @Transactional
     public void deleteProject(Long projectId) {
         if (!projectRepository.existsById(projectId)) {
-            throw new ProjectNotFoundException("Project not found.");
+            throw new ResourceNotFoundException("Project not found.");
         }
 
         projectRepository.deleteById(projectId);

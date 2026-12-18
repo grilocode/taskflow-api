@@ -2,8 +2,8 @@ package com.grilo.taskflow.comment.controller;
 
 import com.grilo.taskflow.comment.dtos.CommentCreateRequestDto;
 import com.grilo.taskflow.comment.dtos.CommentResponseDto;
-import com.grilo.taskflow.comment.exception.CommentNotFoundException;
 import com.grilo.taskflow.comment.service.CommentService;
+import com.grilo.taskflow.exception.ResourceNotFoundException;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,7 +22,7 @@ public class CommentController {
     @GetMapping("/{commentId}")
     public ResponseEntity<CommentResponseDto> getCommentById(@PathVariable Long commentId) {
         return ResponseEntity.ok(commentService.getCommentById(commentId)
-                        .orElseThrow(() -> new CommentNotFoundException("Comment not found.")));
+                        .orElseThrow(() -> new ResourceNotFoundException("Comment not found.")));
     }
 
     @PostMapping
