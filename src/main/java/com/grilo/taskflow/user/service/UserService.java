@@ -1,5 +1,6 @@
 package com.grilo.taskflow.user.service;
 
+import com.grilo.taskflow.exception.EmailAlreadyExistsException;
 import com.grilo.taskflow.exception.ResourceNotFoundException;
 import com.grilo.taskflow.user.dtos.UserRequestDto;
 import com.grilo.taskflow.user.dtos.UserResponseDto;
@@ -28,6 +29,10 @@ public class UserService {
     @Transactional
     public UserResponseDto saveUser(UserRequestDto userRequestDto) {
 
+        if (userRepository.existsByEmail(userRequestDto.email())) {
+            throw new EmailAlreadyExistsException("Email already exists.");
+        }
+
         User userSaved = new User();
         userSaved.setName(userRequestDto.name());
         userSaved.setEmail(userRequestDto.email());
@@ -41,6 +46,12 @@ public class UserService {
 
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found."));
+
+        if (!user.getEmail().equals(userRequestDto.email())
+                && userRepository.existsByEmail(userRequestDto.email())) {
+
+            throw new EmailAlreadyExistsException("Email already exists.");
+        }
 
         user.setName(userRequestDto.name());
         user.setEmail(userRequestDto.email());
