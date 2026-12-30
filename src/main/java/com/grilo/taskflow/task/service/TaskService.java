@@ -78,7 +78,6 @@ public class TaskService {
 
     @Transactional
     public void completeTask(Long id) {
-
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found."));
 
@@ -86,17 +85,24 @@ public class TaskService {
             throw new BusinessException("Canceled tasks cannot be completed.");
         }
 
+        if (task.getStatus() == Status.COMPLETED) {
+            throw new BusinessException("Task is already completed.");
+        }
+
         task.setStatus(Status.COMPLETED);
     }
 
     @Transactional
     public void cancelTask(Long id) {
-
         Task task = taskRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found."));
 
         if (task.isCompleted()) {
             throw new BusinessException("Completed tasks cannot be cancelled.");
+        }
+
+        if (task.getStatus() == Status.CANCELLED) {
+            throw new BusinessException("Task is already cancelled.");
         }
 
         task.setStatus(Status.CANCELLED);
